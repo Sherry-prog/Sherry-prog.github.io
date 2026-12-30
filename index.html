@@ -612,6 +612,33 @@
     entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
   }, { threshold: 0.1 });
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  // ---------- auto slideshows ----------
+document.querySelectorAll('.slides').forEach(slides => {
+  const imgs = [...slides.querySelectorAll('img')];
+  if (imgs.length < 2) return;
+  let i = 0, timer;
+
+  const dots = slides.parentElement.querySelectorAll('.slide-dots span');
+  const show = n => {
+    i = (n + imgs.length) % imgs.length;
+    imgs.forEach((img, k) => img.classList.toggle('active', k === i));
+    dots.forEach((d, k) => d.classList.toggle('active', k === i));
+  };
+  const start = () => { timer = setInterval(() => show(i + 1), 6000); };
+  const stop  = () => clearInterval(timer);
+
+  slides.parentElement.querySelector('.slide-nav.prev')
+    ?.addEventListener('click', () => { stop(); show(i - 1); start(); });
+  slides.parentElement.querySelector('.slide-nav.next')
+    ?.addEventListener('click', () => { stop(); show(i + 1); start(); });
+  dots.forEach((d, k) => d.addEventListener('click', () => { stop(); show(k); start(); }));
+
+  slides.closest('.thumb').addEventListener('mouseenter', stop);
+  slides.closest('.thumb').addEventListener('mouseleave', start);
+
+  show(0);
+  start();
+});
 </script>
 </body>
 </html>
